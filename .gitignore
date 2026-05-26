@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 本地模型文件（大，不上传）
+assets/models/
+
+# 临时文件
+assets/temp/
+
+# 输出文件
+output/
+
+# IDE
+.vscode/
+.idea/
+
+# 系统文件
+.DS_Store
+Thumbs.db
