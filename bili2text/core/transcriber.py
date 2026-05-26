@@ -29,7 +29,8 @@ def _get_model() -> faster_whisper.WhisperModel:
                 compute_type=COMPUTE_TYPE,
             )
         else:
-            logger.info(f"下载并加载 faster-whisper 模型: {MODEL_SIZE}")
+            logger.info(f"下载 faster-whisper 模型: {MODEL_SIZE} (来源: ModelScope)")
+            os.environ["MODELSCOPE_CACHE"] = str(MODEL_DIR)
             _model_cache = faster_whisper.WhisperModel(
                 MODEL_SIZE,
                 device=DEVICE,

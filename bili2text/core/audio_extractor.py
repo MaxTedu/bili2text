@@ -20,10 +20,16 @@ def extract_audio(video_info: VideoInfo, cookie_path: Optional[Path] = None) -> 
         'outtmpl': output_template,
         'postprocessors': [{
             'key': 'FFmpegExtractAudio',
-            'preferredcodec': 'wav',
+            'preferredcodec': 'm4a',
+            'preferredquality': '64',
         }],
         'quiet': True,
         'no_warnings': True,
+        'retries': 10,
+        'fragment_retries': 10,
+        'http_chunk_size': 10485760,
+        'max_filesize': None,
+        'nocheckcertificate': True,
     }
     
     if cookie_path and cookie_path.exists():
@@ -43,7 +49,7 @@ def extract_audio(video_info: VideoInfo, cookie_path: Optional[Path] = None) -> 
             title = info.get('title', video_info.bvid)
             video_info.title = title
             
-            audio_files = list(TEMP_DIR.glob(f"{video_info.bvid}*.wav"))
+            audio_files = list(TEMP_DIR.glob(f"{video_info.bvid}*.m4a"))
             if not audio_files:
                 raise AudioExtractionError("音频文件提取失败")
             
@@ -51,7 +57,13 @@ def extract_audio(video_info: VideoInfo, cookie_path: Optional[Path] = None) -> 
             
     except yt_dlp.utils.DownloadError as e:
         error_msg = str(e)
-        if 'video is private' in error_msg.lower():
+        if '29491200' in error_msg or 'bytes read' in error_msg.lower():
+            raise AudioExtractionError(
+                "视频文件过大，B站限制了直接下载。请尝试以下方法：\n"
+                "1. 使用 --cookie 参数提供登录后的 Cookie\n"
+                "2. 在本地先安装 yt-dlp 用浏览器插件下载视频，再使用本工具处理"
+            ) from e
+        elif 'video is private' in error_msg.lower():
             raise AudioExtractionError("视频不存在或已被删除") from e
         elif 'rate limit' in error_msg.lower() or 'too many requests' in error_msg.lower():
             raise AudioExtractionError("请求过于频繁，请稍后再试或添加 Cookie") from e
